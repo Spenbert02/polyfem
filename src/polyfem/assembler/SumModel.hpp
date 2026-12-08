@@ -43,6 +43,11 @@ namespace polyfem::assembler
 	private:
 		// std::vector<std::shared_ptr<assembler::NLAssembler>> assemblers_;
 		std::unordered_map<std::string, std::shared_ptr<assembler::NLAssembler>> assemblers_by_type_;
-		std::unordered_map<int, std::vector<std::string>> element_types_;
+		std::unordered_map<int, std::vector<std::string>> element_types_; // per element (a list of materials)
+		std::vector<std::string> all_elements_types_;                       // one material for every element
+
+		// the models summed on element el_id: nullptr when it has none / throws when it has none
+		const std::vector<std::string> *find_models(const int el_id) const;
+		const std::vector<std::string> &models_of(const int el_id) const;
 	};
 } // namespace polyfem::assembler
