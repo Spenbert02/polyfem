@@ -85,6 +85,10 @@ namespace polyfem::varform
 		/// Optional primitive-to-node mapping for this FE space.
 		std::shared_ptr<mesh::MeshNodes> mesh_nodes;
 
+		/// Point-selection id of a node of this space (see MeshNodes::node_tag);
+		/// -1 without mesh nodes (e.g. splines).
+		int node_tag(const int node) const { return mesh_nodes ? mesh_nodes->node_tag(node) : -1; }
+
 		/// Geometric mapping used to integrate this FE space.
 		std::shared_ptr<GeometryMapping> geometry;
 
@@ -156,7 +160,6 @@ namespace polyfem::varform
 		std::vector<mesh::LocalBoundary> local_neumann_boundary;
 		std::vector<mesh::LocalBoundary> local_pressure_boundary;
 		std::unordered_map<int, std::vector<mesh::LocalBoundary>> local_pressure_cavity;
-		std::unordered_map<int, std::vector<mesh::LocalBoundary>> local_boundary_measure;
 		std::vector<int> pressure_boundary_nodes;
 		std::vector<int> dirichlet_nodes;
 		std::vector<RowVectorNd> dirichlet_nodes_position;
@@ -170,7 +173,6 @@ namespace polyfem::varform
 			local_neumann_boundary.clear();
 			local_pressure_boundary.clear();
 			local_pressure_cavity.clear();
-			local_boundary_measure.clear();
 			pressure_boundary_nodes.clear();
 			dirichlet_nodes.clear();
 			dirichlet_nodes_position.clear();

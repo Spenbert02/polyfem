@@ -3,7 +3,6 @@
 #include <polyfem/solver/NLProblem.hpp>
 #include <polyfem/solver/forms/Form.hpp>
 #include <polyfem/solver/forms/lagrangian/BCLagrangianForm.hpp>
-#include <polyfem/solver/forms/lagrangian/BoundaryMeasureLagrangianForm.hpp>
 #include <polyfem/solver/forms/lagrangian/MatrixLagrangianForm.hpp>
 #include <polyfem/solver/forms/lagrangian/PeriodicBoundaryLagrangianForm.hpp>
 #include <polyfem/solver/forms/lagrangian/MacroStrainLagrangianForm.hpp>
@@ -118,9 +117,6 @@ namespace polyfem::solver
 		const std::vector<mesh::LocalBoundary> &local_pressure_boundary,
 		const std::unordered_map<int, std::vector<mesh::LocalBoundary>> &local_pressure_cavity,
 		const std::shared_ptr<assembler::PressureAssembler> pressure_assembler,
-
-		// Boundary measure form
-		const std::unordered_map<int, std::vector<mesh::LocalBoundary>> &local_boundary_measure,
 
 		// Inertia form
 		const bool ignore_inertia,
@@ -284,15 +280,6 @@ namespace polyfem::solver
 					n_boundary_samples, mass_tmp, *rhs_assembler, obstacle_ndof, is_time_dependent, t,
 					al_lumping));
 			// forms.push_back(al_form.back());
-		}
-
-		if (rhs_assembler != nullptr)
-		{
-			for (const auto &[id, lb] : local_boundary_measure)
-			{
-				al_form.push_back(std::make_shared<BoundaryMeasureLagrangianForm>(
-					ndof, rhs_assembler->mesh(), lb, bases, geom_bases, rhs_assembler->problem(), id));
-			}
 		}
 
 		if (!periodic_conditions.empty())

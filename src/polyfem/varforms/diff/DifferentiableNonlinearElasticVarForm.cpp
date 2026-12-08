@@ -238,8 +238,6 @@ namespace polyfem::varform
 			boundary_.local_neumann_boundary,
 			elastic_boundary_samples(), rhs_, solution, mass_assembler_->density(),
 			boundary_.local_pressure_boundary, boundary_.local_pressure_cavity, elasticity_pressure_assembler,
-			// Boundary measure form
-			boundary_.local_boundary_measure,
 			args.value("/time/quasistatic"_json_pointer, true), mass_,
 			damping_assembler_->is_valid() ? damping_assembler_ : nullptr,
 			args["solver"]["advanced"]["lagged_regularization_weight"],

@@ -1,8 +1,6 @@
 set(SOURCES
 	BCLagrangianForm.cpp
 	BCLagrangianForm.hpp
-	BoundaryMeasureLagrangianForm.cpp
-	BoundaryMeasureLagrangianForm.hpp
 	AugmentedLagrangianForm.hpp
 	MatrixLagrangianForm.hpp
 	MatrixLagrangianForm.cpp

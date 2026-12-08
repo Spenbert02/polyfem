@@ -60,16 +60,18 @@ namespace polyfem::assembler
 		return gradient;
 	}
 
-	Eigen::MatrixXd
-	SumModel::assemble_hessian(const NonLinearAssemblerData &data) const
+	void SumModel::assemble_hessian(const NonLinearAssemblerData &data, LocalHessian &hessian) const
 	{
 		const auto &model_names = element_types_.at(data.vals.element_id);
-		Eigen::MatrixXd hessian = assemblers_by_type_.at(model_names[0])->assemble_hessian(data);
-		for (size_t i = 1; i < model_names.size(); i++)
+		assemblers_by_type_.at(model_names[0])->assemble_hessian(data, hessian);
+		LocalHessian contribution;
+		for (size_t i = 1; i < model_names.size(); ++i)
 		{
-			hessian += assemblers_by_type_.at(model_names[i])->assemble_hessian(data);
+			assemblers_by_type_.at(model_names[i])->assemble_hessian(data, contribution);
+			hessian.visit([&](auto &H) {
+				contribution.visit([&](const auto &term) { H += term; });
+			});
 		}
-		return hessian;
 	}
 
 	double SumModel::compute_energy(const NonLinearAssemblerData &data) const
@@ -108,6 +110,39 @@ namespace polyfem::assembler
 			const auto &assembler = assemblers_by_type_.at(model);
 			std::dynamic_pointer_cast<assembler::ElasticityNLAssembler>(assembler)->assign_stress_tensor(data, all_size, type, tmp, fun);
 			all += tmp;
+		}
+	}
+
+	void SumModel::compute_output_values(const OutputData &data,
+										 std::vector<NamedMatrix> *scalar, std::vector<NamedMatrix> *tensor) const
+	{
+		if (!scalar && !tensor)
+			return;
+		// only the models listed for this element contribute (see add_multimaterial)
+		const auto &model_names = element_types_.at(data.el_id);
+		assert(!model_names.empty());
+		std::vector<NamedMatrix> scalar_part, tensor_part;
+		for (size_t i = 0; i < model_names.size(); ++i)
+		{
+			const auto material = std::dynamic_pointer_cast<ElasticityAssembler>(assemblers_by_type_.at(model_names[i]));
+			material->compute_output_values(data, scalar ? &scalar_part : nullptr, tensor ? &tensor_part : nullptr);
+			if (scalar)
+			{
+				if (i == 0)
+					*scalar = std::move(scalar_part);
+				else
+					for (size_t k = 0; k < scalar_part.size(); ++k)
+						(*scalar)[k].second += scalar_part[k].second;
+			}
+			if (tensor)
+			{
+				if (i == 0)
+					*tensor = std::move(tensor_part);
+				else
+					for (size_t k = 0; k < tensor_part.size(); ++k)
+						if (tensor_part[k].first != "F")
+							(*tensor)[k].second += tensor_part[k].second;
+			}
 		}
 	}
 
